@@ -2,7 +2,7 @@
 export default function Sidebar({ activeTab, setActiveTab }) {
   return (
     <div className="sidebar">
-      <h2>🐘 Elephant Guard</h2>
+      <h2>🐘 EleSafe Lanka</h2>
       <div className="main-nav">
         <div 
           className={`sidebar-row ${activeTab === "users" ? "active" : ""}`}

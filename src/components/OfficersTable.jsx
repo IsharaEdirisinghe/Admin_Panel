@@ -1,61 +1,83 @@
 import { useState } from "react";
+import UserDetailsModal from "./UserDetailsModal";
 
 export default function OfficersTable({ searchTerm }) {
+  const [selectedOfficer, setSelectedOfficer] = useState(null);
+
   const [officers, setOfficers] = useState([
-    { id: "OFF-201", village: "Yala", name: "Officer Bandara", badge: "WP-5022", phone: "0777778888", status: "Active" },
-    { id: "OFF-205", village: "Wilpattu", name: "Officer Rathnayake", badge: "WP-8810", phone: "0712223333", status: "Active" },
-    { id: "OFF-209", village: "Udawalawe", name: "Officer Jayasuriya", badge: "WP-3341", phone: "0784445555", status: "Suspended" },
+    { 
+      userId: "OFF-201", firstName: "Ajith", lastName: "Bandara", nic: "198234567890",
+      userRole: "Wild Officer (WP-5022)", email: "ajith.b@wildlife.gov", phoneNumber: "0777778888",
+      gender: "Male", address: "Quarter 4, Ranger Camp", village: "Yala", status: "Active", profilePicture: null
+    },
+    { 
+      userId: "OFF-205", firstName: "Saman", lastName: "Rathnayake", nic: "198856789012",
+      userRole: "Wild Officer (WP-8810)", email: "saman.r@wildlife.gov", phoneNumber: "0712223333",
+      gender: "Male", address: "Camp 2, North Zone", village: "Wilpattu", status: "Active", profilePicture: null
+    }
   ]);
 
-  const toggleStatus = (id) => {
+  const toggleStatus = (id, e) => {
+    e.stopPropagation(); // Prevents opening the modal when toggling status
     setOfficers(officers.map(o => 
-      o.id === id ? { ...o, status: o.status === "Active" ? "Suspended" : "Active" } : o
+      o.userId === id ? { ...o, status: o.status === "Active" ? "Suspended" : "Active" } : o
     ));
   };
 
   const filtered = officers.filter(o => 
-    o.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    o.badge.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    o.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    o.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     o.village.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>User ID</th>
-            <th>Village</th>
-            <th>Name</th>
-            <th>Badge No</th>
-            <th>Phone</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map(o => (
-            <tr key={o.id}>
-              <td>{o.id}</td>
-              <td>{o.village}</td>
-              <td><strong>{o.name}</strong></td>
-              <td>{o.badge}</td>
-              <td>{o.phone}</td>
-              <td>
-                <span className={`badge ${o.status.toLowerCase()}`}>{o.status}</span>
-              </td>
-              <td>
-                <button 
-                  className={`action-btn ${o.status === "Active" ? "btn-suspend" : "btn-activate"}`}
-                  onClick={() => toggleStatus(o.id)}
-                >
-                  {o.status === "Active" ? "Suspend" : "Activate"}
-                </button>
-              </td>
+    <>
+      <div className="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Village</th>
+              <th>Name</th>
+              <th>Role / Badge</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {filtered.map(o => (
+              <tr 
+                key={o.userId} 
+                className="clickable-row"
+                onClick={() => setSelectedOfficer(o)}
+              >
+                <td>{o.userId}</td>
+                <td>{o.village}</td>
+                <td><strong>{o.firstName} {o.lastName}</strong></td>
+                <td>{o.userRole}</td>
+                <td>{o.phoneNumber}</td>
+                <td>
+                  <span className={`badge ${o.status.toLowerCase()}`}>{o.status}</span>
+                </td>
+                <td>
+                  <button 
+                    className={`action-btn ${o.status === "Active" ? "btn-suspend" : "btn-activate"}`}
+                    onClick={(e) => toggleStatus(o.userId, e)}
+                  >
+                    {o.status === "Active" ? "Suspend" : "Activate"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <UserDetailsModal 
+        data={selectedOfficer} 
+        onClose={() => setSelectedOfficer(null)} 
+      />
+    </>
   );
 }
